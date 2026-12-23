@@ -1400,11 +1400,13 @@ fm.onsubmit=async e=>{
   const b=$('#bt');b.disabled=true;b.textContent='Enviando…';
   const r=+fm.plano.value,q=+sel.value;
   try{
-    if(SCRIPT_URL)await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({
-      nome:fm.nome.value.trim(),whatsapp:fm.whatsapp.value,email:fm.email.value.trim(),
-      plano:P[r][0],qtd:q,valor:preco(P[r],q),msg:fm.msg.value.trim()})});
-    fm.style.display='none';$('#ok').style.display='block';$('#ok').classList.add('in');
-  }catch(x){b.disabled=false;b.textContent='Enviar pedido';alert('Não foi possível enviar. Tente novamente.')}
+    if(SCRIPT_URL){
+  const rs=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({
+    nome:fm.nome.value.trim(),whatsapp:fm.whatsapp.value,email:fm.email.value.trim(),
+    plano:P[r][0],qtd:q,valor:preco(P[r],q),msg:fm.msg.value.trim()})});
+  const j=await rs.json();
+  if(!j.ok)throw new Error(j.erro||'Erro desconhecido');
+}catch(x){b.disabled=false;b.textContent='Enviar pedido';alert('Não foi possível enviar: '+x.message)}
 };
 
 // Revelar ao rolar
